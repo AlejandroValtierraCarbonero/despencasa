@@ -7,7 +7,7 @@ import {
   saveDeletedPantryItems,
   savePantryItems,
 } from './services/pantryStorage'
-type CategoryFilter = 'Todo' | Category
+type CategoryFilter = 'Todo' | 'Por reponer' | Category
 
 interface ItemForm {
   name: string
@@ -66,10 +66,18 @@ const filteredItems = computed(() => {
   const query = search.value.trim().toLocaleLowerCase('es')
 
   return items.value
-    .filter(item => activeFilter.value === 'Todo' || item.category === activeFilter.value)
+    .filter((item) => {
+      if (activeFilter.value === 'Todo') return true
+      if (activeFilter.value === 'Por reponer') return item.quantity <= item.minimum
+      return item.category === activeFilter.value
+    })
     .filter(item => item.name.toLocaleLowerCase('es').includes(query))
     .sort((left, right) => left.name.localeCompare(right.name, 'es'))
 })
+
+function quantityToRestock(item: PantryItem) {
+  return Math.max(1, item.minimum - item.quantity)
+}
 
 function showMessage(text: string, color = 'success') {
   snackbar.text = text
@@ -248,7 +256,15 @@ onMounted(() => {
         </header>
 
         <section class="summary-grid" aria-label="Resumen de la despensa">
-          <v-card class="summary-card" rounded="xl" variant="flat">
+          <v-card
+            class="summary-card low-stock-card"
+            role="button"
+            rounded="xl"
+            tabindex="0"
+            variant="flat"
+            @click="activeFilter = 'Por reponer'"
+            @keydown.enter.prevent="activeFilter = 'Por reponer'"
+          >
             <div class="summary-icon food-icon"><v-icon icon="mdi-food-apple" /></div>
             <div>
               <p class="summary-label">Alimentación</p>
@@ -274,16 +290,18 @@ onMounted(() => {
         <section class="inventory-section">
           <div class="inventory-heading">
             <div>
-              <p class="eyebrow">INVENTARIO DE CASA</p>
-              <h2>Productos</h2>
+              <p class="eyebrow">
+                {{ activeFilter === 'Por reponer' ? 'LISTA PARA LA COMPRA' : 'INVENTARIO DE CASA' }}
+              </p>
+              <h2>{{ activeFilter === 'Por reponer' ? 'Productos por reponer' : 'Productos' }}</h2>
             </div>
             <v-text-field
               v-model="search"
-              aria-label="Buscar producto"
+              :aria-label="activeFilter === 'Por reponer' ? 'Buscar producto por reponer' : 'Buscar producto'"
               class="search-field"
               density="comfortable"
               hide-details
-              placeholder="Buscar producto..."
+              :placeholder="activeFilter === 'Por reponer' ? 'Buscar en la lista...' : 'Buscar producto...'"
               prepend-inner-icon="mdi-magnify"
               rounded="lg"
               variant="outlined"
@@ -294,6 +312,7 @@ onMounted(() => {
             <v-tab value="Todo">Todo <span class="tab-count">{{ items.length }}</span></v-tab>
             <v-tab value="Alimentación">Alimentación <span class="tab-count">{{ foodCount }}</span></v-tab>
             <v-tab value="Limpieza">Limpieza <span class="tab-count">{{ cleaningCount }}</span></v-tab>
+            <v-tab value="Por reponer">Por reponer <span class="tab-count">{{ lowStockCount }}</span></v-tab>
           </v-tabs>
 
           <v-card class="inventory-card" rounded="xl" variant="flat">
@@ -307,8 +326,16 @@ onMounted(() => {
                   <p class="product-category">{{ item.category }}</p>
                 </div>
                 <div class="stock-info">
-                  <span class="stock-label">Stock</span>
-                  <span class="stock-value">{{ item.quantity }} {{ item.unit }}</span>
+                  <span class="stock-label">
+                    {{ activeFilter === 'Por reponer' ? 'Cantidad a comprar' : 'Stock' }}
+                  </span>
+                  <span class="stock-value">
+                    {{
+                      activeFilter === 'Por reponer'
+                        ? `${quantityToRestock(item)} ${item.unit}`
+                        : `${item.quantity} ${item.unit}`
+                    }}
+                  </span>
                 </div>
                 <v-chip
                   class="stock-chip"
@@ -349,15 +376,31 @@ onMounted(() => {
             </div>
             <div v-else class="empty-state">
               <div class="empty-icon"><v-icon icon="mdi-basket-outline" size="34" /></div>
-              <h3>{{ search ? 'No encontramos ese producto' : 'Tu despensa está lista para empezar' }}</h3>
+              <h3>
+                {{
+                  search
+                    ? 'No encontramos ese producto'
+                    : activeFilter === 'Por reponer'
+                      ? 'No tienes productos por reponer'
+                      : 'Tu despensa está lista para empezar'
+                }}
+              </h3>
               <p>
                 {{
                   search
                     ? 'Prueba con otro nombre o cambia la categoría.'
-                    : 'Añade alimentos y productos de limpieza para tenerlos siempre controlados.'
+                    : activeFilter === 'Por reponer'
+                      ? 'Todos los productos están por encima del mínimo configurado.'
+                      : 'Añade alimentos y productos de limpieza para tenerlos siempre controlados.'
                 }}
               </p>
-              <v-btn v-if="!search" color="primary" prepend-icon="mdi-plus" variant="tonal" @click="openDialog">
+              <v-btn
+                v-if="!search && activeFilter !== 'Por reponer'"
+                color="primary"
+                prepend-icon="mdi-plus"
+                variant="tonal"
+                @click="openDialog"
+              >
                 Añadir primer producto
               </v-btn>
             </div>
