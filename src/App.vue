@@ -28,6 +28,8 @@ const items = ref<PantryItem[]>([])
 const search = ref('')
 const activeFilter = ref<CategoryFilter>('Todo')
 const dialogOpen = ref(false)
+const deleteDialogOpen = ref(false)
+const itemToDelete = ref<PantryItem | null>(null)
 const formRef = ref<{ validate: () => Promise<{ valid: boolean }> } | null>(null)
 const snackbar = reactive({ open: false, text: '', color: 'success' })
 const form = reactive<ItemForm>({
@@ -155,8 +157,23 @@ function changeQuantity(item: PantryItem, amount: number) {
   item.quantity = Math.max(0, item.quantity + amount)
 }
 
-function removeItem(item: PantryItem) {
+function openDeleteDialog(item: PantryItem) {
+  itemToDelete.value = item
+  deleteDialogOpen.value = true
+}
+
+function cancelDelete() {
+  deleteDialogOpen.value = false
+  itemToDelete.value = null
+}
+
+function confirmDelete() {
+  if (!itemToDelete.value) return
+
+  const item = itemToDelete.value
   items.value = items.value.filter(current => current.id !== item.id)
+  deleteDialogOpen.value = false
+  itemToDelete.value = null
   showMessage(`${item.name} se ha eliminado.`)
 }
 
@@ -278,7 +295,7 @@ onMounted(loadItems)
                     icon="mdi-trash-can-outline"
                     size="small"
                     variant="text"
-                    @click="removeItem(item)"
+                    @click="openDeleteDialog(item)"
                   />
                 </div>
               </article>
@@ -368,6 +385,31 @@ onMounted(loadItems)
                 <v-btn color="primary" prepend-icon="mdi-check" type="submit">Guardar producto</v-btn>
               </div>
             </v-form>
+          </v-card-text>
+        </v-card>
+      </v-dialog>
+
+      <v-dialog v-model="deleteDialogOpen" max-width="440">
+        <v-card class="form-dialog" rounded="xl">
+          <v-card-title class="dialog-title">
+            <div>
+              <p class="eyebrow">CONFIRMAR ELIMINACIÓN</p>
+              <h2>Eliminar producto</h2>
+            </div>
+            <v-btn aria-label="Cerrar" icon="mdi-close" variant="text" @click="cancelDelete" />
+          </v-card-title>
+          <v-card-text>
+            <p>
+              ¿Quieres eliminar
+              <strong>{{ itemToDelete?.name }}</strong>
+              de tu despensa?
+            </p>
+            <div class="dialog-actions">
+              <v-btn variant="text" @click="cancelDelete">Cancelar</v-btn>
+              <v-btn color="error" prepend-icon="mdi-trash-can-outline" @click="confirmDelete">
+                Eliminar
+              </v-btn>
+            </div>
           </v-card-text>
         </v-card>
       </v-dialog>
