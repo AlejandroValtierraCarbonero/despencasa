@@ -1,0 +1,19 @@
+@media (max-width: 700px) {
+  .pantry-page { width: min(100% - 32px, 560px); padding-top: 34px; }
+  .summary-grid { grid-template-columns: 1fr; gap: 10px; margin-bottom: 32px; }
+  .summary-card { min-height: 82px; padding: 15px 17px; }
+  .summary-icon { width: 42px; height: 42px; }
+  .inventory-heading { align-items: flex-start; flex-direction: column; gap: 13px; }
+  .search-field { width: 100%; flex-basis: auto; }
+  .product-row { flex-wrap: wrap; gap: 11px; padding: 14px; }
+  .product-details { flex-basis: calc(100% - 72px); }
+  .stock-info { min-width: 0; margin-left: 55px; }
+  .stock-chip { margin-right: auto; }
+  .row-actions { margin-left: auto; }
+}
+
+@media (max-width: 430px) {
+  .page-header { align-items: flex-start; flex-direction: column; gap: 18px; }
+  .add-button { width: 100%; }
+  .form-row { grid-template-columns: 1fr; gap: 0; }
+}

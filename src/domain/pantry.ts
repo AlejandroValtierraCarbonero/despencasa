@@ -9,3 +9,6 @@ export interface PantryItem {
   unit: string
   minimum: number
 }
+
+export type PantryItemDraft = Omit<PantryItem, 'id'>
+export type CategoryFilter = 'Todo' | Category
