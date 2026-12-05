@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 const storageKey = 'despencasa.items.v1'
+const deletedStorageKey = 'despencasa.deletedItems.v1'
 const categories = ['Alimentación', 'Limpieza'] as const
 type Category = (typeof categories)[number]
 type CategoryFilter = 'Todo' | Category
@@ -24,7 +25,9 @@ interface ItemForm {
 }
 
 const storageReady = ref(false)
+const deletedStorageReady = ref(false)
 const items = ref<PantryItem[]>([])
+const deletedItems = ref<PantryItem[]>([])
 const search = ref('')
 const activeFilter = ref<CategoryFilter>('Todo')
 const dialogOpen = ref(false)
@@ -55,6 +58,16 @@ const lowStockCount = computed(
 function formatCount(count: number) {
   return `${count} ${count === 1 ? 'producto' : 'productos'}`
 }
+
+const deletedItemSuggestions = computed(() => {
+  const query = form.name.trim().toLocaleLowerCase('es')
+  if (!query) return []
+
+  return deletedItems.value
+    .filter(item => item.name.toLocaleLowerCase('es').includes(query))
+    .sort((left, right) => left.name.localeCompare(right.name, 'es'))
+    .slice(0, 8)
+})
 
 const filteredItems = computed(() => {
   const query = search.value.trim().toLocaleLowerCase('es')
@@ -106,6 +119,24 @@ function loadItems() {
   }
 }
 
+function loadDeletedItems() {
+  try {
+    const savedItems: unknown = JSON.parse(localStorage.getItem(deletedStorageKey) ?? '[]')
+    if (!Array.isArray(savedItems) || !savedItems.every(isPantryItem)) {
+      throw new Error('El historial de productos eliminados no tiene un formato válido.')
+    }
+    deletedItems.value = savedItems
+  } catch (error) {
+    deletedItems.value = []
+    showMessage(
+      error instanceof Error ? error.message : 'No se pudo cargar el historial de productos eliminados.',
+      'error',
+    )
+  } finally {
+    deletedStorageReady.value = true
+  }
+}
+
 watch(
   items,
   currentItems => {
@@ -119,6 +150,19 @@ watch(
   { deep: true },
 )
 
+watch(
+  deletedItems,
+  currentItems => {
+    if (!deletedStorageReady.value) return
+    try {
+      localStorage.setItem(deletedStorageKey, JSON.stringify(currentItems))
+    } catch {
+      showMessage('No se pudo guardar el historial de productos eliminados.', 'error')
+    }
+  },
+  { deep: true },
+)
+
 function openDialog() {
   form.name = ''
   form.category = 'Alimentación'
@@ -126,6 +170,34 @@ function openDialog() {
   form.unit = 'unidades'
   form.minimum = 1
   dialogOpen.value = true
+}
+
+function applyDeletedSuggestion(item: PantryItem) {
+  form.name = item.name
+  form.category = item.category
+  form.unit = item.unit
+  form.minimum = item.minimum
+}
+
+function handleNameInput(value: unknown) {
+  if (typeof value === 'object' && value !== null && 'name' in value) {
+    applyDeletedSuggestion(value as PantryItem)
+    return
+  }
+
+  form.name = typeof value === 'string' ? value : ''
+
+  const typedName = form.name.trim().toLocaleLowerCase('es')
+  if (!typedName) return
+
+  const exactMatch = deletedItems.value.find(
+    item => item.name.toLocaleLowerCase('es') === typedName,
+  )
+  if (exactMatch) {
+    form.category = exactMatch.category
+    form.unit = exactMatch.unit
+    form.minimum = exactMatch.minimum
+  }
 }
 
 async function saveItem() {
@@ -171,13 +243,21 @@ function confirmDelete() {
   if (!itemToDelete.value) return
 
   const item = itemToDelete.value
+  const otherDeletedItems = deletedItems.value.filter(
+    deleted =>
+      deleted.name.toLocaleLowerCase('es') !== item.name.toLocaleLowerCase('es'),
+  )
+  deletedItems.value = [{ ...item }, ...otherDeletedItems]
   items.value = items.value.filter(current => current.id !== item.id)
   deleteDialogOpen.value = false
   itemToDelete.value = null
   showMessage(`${item.name} se ha eliminado.`)
 }
 
-onMounted(loadItems)
+onMounted(() => {
+  loadDeletedItems()
+  loadItems()
+})
 </script>
 
 <template>
@@ -333,15 +413,27 @@ onMounted(loadItems)
           </v-card-title>
           <v-card-text>
             <v-form ref="formRef" @submit.prevent="saveItem">
-              <v-text-field
-                v-model="form.name"
+              <v-combobox
                 :rules="[requiredRule]"
+                :items="deletedItemSuggestions"
+                :model-value="form.name"
                 autofocus
+                item-title="name"
+                item-value="name"
                 label="Nombre del producto"
                 placeholder="Ej. Arroz, detergente..."
                 prepend-inner-icon="mdi-tag-outline"
                 variant="outlined"
-              />
+                @update:model-value="handleNameInput"
+              >
+                <template #item="{ props, item }">
+                  <v-list-item
+                    v-bind="props"
+                    :subtitle="`${item.category} · ${item.unit}`"
+                    :title="item.name"
+                  />
+                </template>
+              </v-combobox>
               <p class="field-label">Categoría</p>
               <v-btn-toggle
                 v-model="form.category"
