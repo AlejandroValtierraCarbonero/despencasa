@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 const storageKey = 'despencasa.items.v1'
+const removedStorageKey = 'despencasa.removed-items.v1'
 const categories = ['Alimentación', 'Limpieza'] as const
 type Category = (typeof categories)[number]
 type CategoryFilter = 'Todo' | Category
@@ -23,8 +24,16 @@ interface ItemForm {
   minimum: number | null
 }
 
+interface RemovedPantryItem {
+  name: string
+  category: Category
+  unit: string
+  minimum: number
+}
+
 const storageReady = ref(false)
 const items = ref<PantryItem[]>([])
+const removedItems = ref<RemovedPantryItem[]>([])
 const search = ref('')
 const activeFilter = ref<CategoryFilter>('Todo')
 const dialogOpen = ref(false)
@@ -53,6 +62,33 @@ const lowStockCount = computed(
 function formatCount(count: number) {
   return `${count} ${count === 1 ? 'producto' : 'productos'}`
 }
+
+const removedNameSuggestions = computed(() => {
+  const query = form.name.trim().toLocaleLowerCase('es')
+  const uniqueNames = new Map<string, string>()
+
+  removedItems.value.forEach(item => {
+    const normalizedName = item.name.toLocaleLowerCase('es')
+    if (!query || normalizedName.includes(query)) {
+      uniqueNames.set(normalizedName, item.name)
+    }
+  })
+
+  return Array.from(uniqueNames.values()).sort((left, right) => left.localeCompare(right, 'es'))
+})
+
+const removedUnitSuggestions = computed(() => {
+  const exactName = form.name.trim().toLocaleLowerCase('es')
+  const matchingItems = exactName
+    ? removedItems.value.filter(item => item.name.toLocaleLowerCase('es') === exactName)
+    : removedItems.value
+
+  return Array.from(
+    new Map(
+      matchingItems.map(item => [item.unit.toLocaleLowerCase('es'), item.unit]),
+    ).values(),
+  ).sort((left, right) => left.localeCompare(right, 'es'))
+})
 
 const filteredItems = computed(() => {
   const query = search.value.trim().toLocaleLowerCase('es')
@@ -87,6 +123,20 @@ function isPantryItem(value: unknown): value is PantryItem {
   )
 }
 
+function isRemovedPantryItem(value: unknown): value is RemovedPantryItem {
+  if (!value || typeof value !== 'object') return false
+
+  const item = value as Record<string, unknown>
+  return (
+    typeof item.name === 'string' &&
+    (categories as readonly unknown[]).includes(item.category) &&
+    typeof item.unit === 'string' &&
+    typeof item.minimum === 'number' &&
+    Number.isInteger(item.minimum) &&
+    item.minimum >= 0
+  )
+}
+
 function loadItems() {
   try {
     const savedItems: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]')
@@ -99,6 +149,22 @@ function loadItems() {
     items.value = []
     showMessage(
       error instanceof Error ? error.message : 'No se pudo cargar el inventario.',
+      'error',
+    )
+  }
+}
+
+function loadRemovedItems() {
+  try {
+    const savedItems: unknown = JSON.parse(localStorage.getItem(removedStorageKey) ?? '[]')
+    if (!Array.isArray(savedItems) || !savedItems.every(isRemovedPantryItem)) {
+      throw new Error('El historial de productos eliminados no tiene un formato válido.')
+    }
+    removedItems.value = savedItems
+  } catch (error) {
+    removedItems.value = []
+    showMessage(
+      error instanceof Error ? error.message : 'No se pudo cargar el historial de productos eliminados.',
       'error',
     )
   }
@@ -117,6 +183,18 @@ watch(
   { deep: true },
 )
 
+watch(
+  removedItems,
+  currentItems => {
+    try {
+      localStorage.setItem(removedStorageKey, JSON.stringify(currentItems))
+    } catch {
+      showMessage('No se pudo guardar el historial de productos eliminados.', 'error')
+    }
+  },
+  { deep: true },
+)
+
 function openDialog() {
   form.name = ''
   form.category = 'Alimentación'
@@ -124,6 +202,21 @@ function openDialog() {
   form.unit = 'unidades'
   form.minimum = 1
   dialogOpen.value = true
+}
+
+function applyRemovedSuggestion(value: unknown) {
+  if (typeof value !== 'string') return
+
+  const normalizedName = value.trim().toLocaleLowerCase('es')
+  const match = removedItems.value.find(
+    item => item.name.toLocaleLowerCase('es') === normalizedName,
+  )
+  if (!match) return
+
+  form.name = match.name
+  form.category = match.category
+  form.unit = match.unit
+  form.minimum = match.minimum
 }
 
 async function saveItem() {
@@ -157,10 +250,25 @@ function changeQuantity(item: PantryItem, amount: number) {
 
 function removeItem(item: PantryItem) {
   items.value = items.value.filter(current => current.id !== item.id)
+  const normalizedName = item.name.toLocaleLowerCase('es')
+  removedItems.value = [
+    {
+      name: item.name,
+      category: item.category,
+      unit: item.unit,
+      minimum: item.minimum,
+    },
+    ...removedItems.value.filter(
+      removed => removed.name.toLocaleLowerCase('es') !== normalizedName,
+    ),
+  ]
   showMessage(`${item.name} se ha eliminado.`)
 }
 
-onMounted(loadItems)
+onMounted(() => {
+  loadItems()
+  loadRemovedItems()
+})
 </script>
 
 <template>
@@ -316,14 +424,16 @@ onMounted(loadItems)
           </v-card-title>
           <v-card-text>
             <v-form ref="formRef" @submit.prevent="saveItem">
-              <v-text-field
+              <v-combobox
                 v-model="form.name"
                 :rules="[requiredRule]"
+                :items="removedNameSuggestions"
                 autofocus
                 label="Nombre del producto"
                 placeholder="Ej. Arroz, detergente..."
                 prepend-inner-icon="mdi-tag-outline"
                 variant="outlined"
+                @update:model-value="applyRemovedSuggestion"
               />
               <p class="field-label">Categoría</p>
               <v-btn-toggle
@@ -356,8 +466,9 @@ onMounted(loadItems)
                   variant="outlined"
                 />
               </div>
-              <v-text-field
+              <v-combobox
                 v-model="form.unit"
+                :items="removedUnitSuggestions"
                 label="Unidad"
                 placeholder="unidades, paquetes, litros..."
                 prepend-inner-icon="mdi-ruler"
