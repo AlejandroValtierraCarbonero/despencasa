@@ -1,20 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-
-const storageKey = 'despencasa.items.v1'
-const deletedStorageKey = 'despencasa.deletedItems.v1'
-const categories = ['Alimentación', 'Limpieza'] as const
-type Category = (typeof categories)[number]
+import { type Category, type PantryItem } from './domain/pantry'
+import {
+  loadDeletedPantryItems,
+  loadPantryItems,
+  saveDeletedPantryItems,
+  savePantryItems,
+} from './services/pantryStorage'
 type CategoryFilter = 'Todo' | Category
-
-interface PantryItem {
-  id: string
-  name: string
-  category: Category
-  quantity: number
-  unit: string
-  minimum: number
-}
 
 interface ItemForm {
   name: string
@@ -84,31 +77,9 @@ function showMessage(text: string, color = 'success') {
   snackbar.open = true
 }
 
-function isPantryItem(value: unknown): value is PantryItem {
-  if (!value || typeof value !== 'object') return false
-
-  const item = value as Record<string, unknown>
-  return (
-    typeof item.id === 'string' &&
-    typeof item.name === 'string' &&
-    (categories as readonly unknown[]).includes(item.category) &&
-    typeof item.quantity === 'number' &&
-    Number.isInteger(item.quantity) &&
-    item.quantity >= 0 &&
-    typeof item.unit === 'string' &&
-    typeof item.minimum === 'number' &&
-    Number.isInteger(item.minimum) &&
-    item.minimum >= 0
-  )
-}
-
 function loadItems() {
   try {
-    const savedItems: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]')
-    if (!Array.isArray(savedItems) || !savedItems.every(isPantryItem)) {
-      throw new Error('El inventario guardado no tiene un formato válido.')
-    }
-    items.value = savedItems
+    items.value = loadPantryItems(localStorage)
     storageReady.value = true
   } catch (error) {
     items.value = []
@@ -121,11 +92,7 @@ function loadItems() {
 
 function loadDeletedItems() {
   try {
-    const savedItems: unknown = JSON.parse(localStorage.getItem(deletedStorageKey) ?? '[]')
-    if (!Array.isArray(savedItems) || !savedItems.every(isPantryItem)) {
-      throw new Error('El historial de productos eliminados no tiene un formato válido.')
-    }
-    deletedItems.value = savedItems
+    deletedItems.value = loadDeletedPantryItems(localStorage)
   } catch (error) {
     deletedItems.value = []
     showMessage(
@@ -142,7 +109,7 @@ watch(
   currentItems => {
     if (!storageReady.value) return
     try {
-      localStorage.setItem(storageKey, JSON.stringify(currentItems))
+      savePantryItems(localStorage, currentItems)
     } catch {
       showMessage('No se pudieron guardar los cambios en este navegador.', 'error')
     }
@@ -155,7 +122,7 @@ watch(
   currentItems => {
     if (!deletedStorageReady.value) return
     try {
-      localStorage.setItem(deletedStorageKey, JSON.stringify(currentItems))
+      saveDeletedPantryItems(localStorage, currentItems)
     } catch {
       showMessage('No se pudo guardar el historial de productos eliminados.', 'error')
     }
