@@ -17,3 +17,8 @@ npm run preview
 ```
 
 La compilación ejecuta `vue-tsc -b` para comprobar los tipos y luego genera el sitio estático con Vite.
+
+## Producción
+
+Cada cambio en `main` se publica automáticamente mediante GitHub Pages:
+https://alejandrovaltierracarbonero.github.io/despencasa/
