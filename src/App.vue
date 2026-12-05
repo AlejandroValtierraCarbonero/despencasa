@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 const storageKey = 'despencasa.items.v1'
+const removedProfilesStorageKey = 'despencasa.removed-profiles.v1'
 const categories = ['Alimentación', 'Limpieza'] as const
 type Category = (typeof categories)[number]
 type CategoryFilter = 'Todo' | Category
@@ -23,8 +24,15 @@ interface ItemForm {
   minimum: number | null
 }
 
+interface RemovedItemProfile {
+  name: string
+  category: Category
+  unit: string
+}
+
 const storageReady = ref(false)
 const items = ref<PantryItem[]>([])
+const removedProfiles = ref<RemovedItemProfile[]>([])
 const search = ref('')
 const activeFilter = ref<CategoryFilter>('Todo')
 const dialogOpen = ref(false)
@@ -49,6 +57,18 @@ const cleaningCount = computed(() => items.value.filter(item => item.category ==
 const lowStockCount = computed(
   () => items.value.filter(item => item.quantity <= item.minimum).length,
 )
+
+const removedNameSuggestions = computed(() => {
+  const query = form.name.trim().toLocaleLowerCase('es')
+  const names = removedProfiles.value
+    .filter(profile => {
+      const name = profile.name.toLocaleLowerCase('es')
+      return !query || name.includes(query)
+    })
+    .map(profile => profile.name)
+
+  return [...new Set(names)]
+})
 
 function formatCount(count: number) {
   return `${count} ${count === 1 ? 'producto' : 'productos'}`
@@ -87,6 +107,63 @@ function isPantryItem(value: unknown): value is PantryItem {
   )
 }
 
+function isRemovedItemProfile(value: unknown): value is RemovedItemProfile {
+  if (!value || typeof value !== 'object') return false
+
+  const profile = value as Record<string, unknown>
+  return (
+    typeof profile.name === 'string' &&
+    (categories as readonly unknown[]).includes(profile.category) &&
+    typeof profile.unit === 'string'
+  )
+}
+
+function loadRemovedProfiles() {
+  try {
+    const savedProfiles: unknown = JSON.parse(
+      localStorage.getItem(removedProfilesStorageKey) ?? '[]',
+    )
+    if (!Array.isArray(savedProfiles) || !savedProfiles.every(isRemovedItemProfile)) {
+      throw new Error('El historial de productos eliminados no tiene un formato válido.')
+    }
+    removedProfiles.value = savedProfiles
+  } catch (error) {
+    removedProfiles.value = []
+    showMessage(
+      error instanceof Error ? error.message : 'No se pudo cargar el historial de productos.',
+      'error',
+    )
+  }
+}
+
+function saveRemovedProfiles() {
+  try {
+    localStorage.setItem(removedProfilesStorageKey, JSON.stringify(removedProfiles.value))
+  } catch {
+    showMessage('No se pudo guardar el historial de productos eliminados.', 'error')
+  }
+}
+
+function applyRemovedProfile(name: unknown) {
+  if (typeof name !== 'string') return
+
+  const normalizedName = name.trim().toLocaleLowerCase('es')
+  if (!normalizedName) return
+
+  const profile = removedProfiles.value.find(
+    current =>
+      current.name.toLocaleLowerCase('es') === normalizedName &&
+      current.category === form.category,
+  ) ?? removedProfiles.value.find(
+    current => current.name.toLocaleLowerCase('es') === normalizedName,
+  )
+
+  if (profile) {
+    form.category = profile.category
+    form.unit = profile.unit
+  }
+}
+
 function loadItems() {
   try {
     const savedItems: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]')
@@ -116,6 +193,9 @@ watch(
   },
   { deep: true },
 )
+
+watch(() => form.name, applyRemovedProfile)
+watch(() => form.category, () => applyRemovedProfile(form.name))
 
 function openDialog() {
   form.name = ''
@@ -157,10 +237,23 @@ function changeQuantity(item: PantryItem, amount: number) {
 
 function removeItem(item: PantryItem) {
   items.value = items.value.filter(current => current.id !== item.id)
+  const profileKey = `${item.category}:${item.name.trim().toLocaleLowerCase('es')}`
+  removedProfiles.value = removedProfiles.value.filter(profile => (
+    `${profile.category}:${profile.name.trim().toLocaleLowerCase('es')}` !== profileKey
+  ))
+  removedProfiles.value.unshift({
+    name: item.name.trim(),
+    category: item.category,
+    unit: item.unit,
+  })
+  saveRemovedProfiles()
   showMessage(`${item.name} se ha eliminado.`)
 }
 
-onMounted(loadItems)
+onMounted(() => {
+  loadRemovedProfiles()
+  loadItems()
+})
 </script>
 
 <template>
@@ -316,14 +409,16 @@ onMounted(loadItems)
           </v-card-title>
           <v-card-text>
             <v-form ref="formRef" @submit.prevent="saveItem">
-              <v-text-field
+              <v-combobox
                 v-model="form.name"
+                :items="removedNameSuggestions"
                 :rules="[requiredRule]"
                 autofocus
                 label="Nombre del producto"
                 placeholder="Ej. Arroz, detergente..."
                 prepend-inner-icon="mdi-tag-outline"
                 variant="outlined"
+                @update:model-value="applyRemovedProfile"
               />
               <p class="field-label">Categoría</p>
               <v-btn-toggle
