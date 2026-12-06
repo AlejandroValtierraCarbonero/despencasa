@@ -168,7 +168,7 @@ h1 {
   box-shadow: 0 5px 16px rgb(34 42 36 / 3%);
 }
 
-.product-row { min-height: 84px; gap: 16px; padding: 15px 20px; border-bottom: 1px solid var(--line); }
+.product-row { position: relative; min-height: 84px; gap: 16px; padding: 15px 20px; border-bottom: 1px solid var(--line); }
 .product-row:last-child { border-bottom: 0; }
 .product-symbol { width: 44px; height: 44px; font-size: 20px; }
 .product-details { min-width: 0; flex: 1; }
@@ -186,7 +186,16 @@ h1 {
 .stock-info { display: grid; min-width: 105px; gap: 3px; }
 .stock-value { color: #3a4039; font-size: 13px; font-weight: 700; }
 .stock-chip { font-size: 11px; font-weight: 600; }
-.row-actions { display: flex; align-items: center; gap: 1px; }
+.row-actions {
+  display: flex;
+  min-height: 64px;
+  flex-direction: column;
+  align-items: flex-end;
+  align-self: stretch;
+  justify-content: space-between;
+  gap: 4px;
+}
+.management-actions, .quantity-actions { display: flex; align-items: center; gap: 1px; }
 
 .empty-state {
   display: grid;
@@ -227,10 +236,17 @@ h1 {
   .inventory-heading { align-items: flex-start; flex-direction: column; gap: 13px; }
   .search-field { width: 100%; flex-basis: auto; }
   .product-row { flex-wrap: wrap; gap: 11px; padding: 14px; }
-  .product-details { flex-basis: calc(100% - 72px); }
+  .product-details { flex: 0 1 calc(100% - 152px); }
   .stock-info { min-width: 0; margin-left: 55px; }
   .stock-chip { margin-right: auto; }
-  .row-actions { margin-left: auto; }
+  .row-actions {
+    min-height: 0;
+    flex-direction: row;
+    align-self: auto;
+    justify-content: flex-end;
+    margin-left: auto;
+  }
+  .management-actions { position: absolute; top: 8px; right: 14px; }
 }
 
 @media (max-width: 430px) {

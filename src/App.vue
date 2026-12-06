@@ -27,7 +27,13 @@ const dialogOpen = ref(false)
 const deleteDialogOpen = ref(false)
 const itemToDelete = ref<PantryItem | null>(null)
 const formRef = ref<{ validate: () => Promise<{ valid: boolean }> } | null>(null)
-const snackbar = reactive({ open: false, text: '', color: 'success' })
+const editingItemId = ref<string | null>(null)
+const snackbar = reactive<{
+  open: boolean
+  text: string
+  color: string
+  undo: (() => void) | null
+}>({ open: false, text: '', color: 'success', undo: null })
 const form = reactive<ItemForm>({
   name: '',
   category: 'Alimentación',
@@ -45,7 +51,7 @@ const nonNegativeRule = (value: unknown) =>
 const foodCount = computed(() => items.value.filter(item => item.category === 'Alimentación').length)
 const cleaningCount = computed(() => items.value.filter(item => item.category === 'Limpieza').length)
 const lowStockCount = computed(
-  () => items.value.filter(item => item.quantity <= item.minimum).length,
+  () => items.value.filter(item => item.quantity < item.minimum).length,
 )
 
 function formatCount(count: number) {
@@ -68,7 +74,7 @@ const filteredItems = computed(() => {
   return items.value
     .filter((item) => {
       if (activeFilter.value === 'Todo') return true
-      if (activeFilter.value === 'Por reponer') return item.quantity <= item.minimum
+      if (activeFilter.value === 'Por reponer') return item.quantity < item.minimum
       return item.category === activeFilter.value
     })
     .filter(item => item.name.toLocaleLowerCase('es').includes(query))
@@ -82,7 +88,21 @@ function quantityToRestock(item: PantryItem) {
 function showMessage(text: string, color = 'success') {
   snackbar.text = text
   snackbar.color = color
+  snackbar.undo = null
   snackbar.open = true
+}
+
+function showUndoMessage(text: string, undo: () => void) {
+  snackbar.text = text
+  snackbar.color = 'success'
+  snackbar.undo = undo
+  snackbar.open = true
+}
+
+function undoLastAction() {
+  snackbar.undo?.()
+  snackbar.undo = null
+  snackbar.open = false
 }
 
 function loadItems() {
@@ -139,11 +159,22 @@ watch(
 )
 
 function openDialog() {
+  editingItemId.value = null
   form.name = ''
   form.category = 'Alimentación'
   form.quantity = 1
   form.unit = 'unidades'
   form.minimum = 1
+  dialogOpen.value = true
+}
+
+function openEditDialog(item: PantryItem) {
+  editingItemId.value = item.id
+  form.name = item.name
+  form.category = item.category
+  form.quantity = item.quantity
+  form.unit = item.unit
+  form.minimum = item.minimum
   dialogOpen.value = true
 }
 
@@ -179,29 +210,58 @@ async function saveItem() {
   const result = await formRef.value?.validate()
   if (!result?.valid || form.quantity === null || form.minimum === null) return
 
+  const wasEditing = editingItemId.value !== null
   const name = form.name.trim()
   const alreadyExists = items.value.some(
-    item => item.category === form.category && item.name.toLocaleLowerCase('es') === name.toLocaleLowerCase('es'),
+    item =>
+      item.id !== editingItemId.value &&
+      item.category === form.category &&
+      item.name.toLocaleLowerCase('es') === name.toLocaleLowerCase('es'),
   )
   if (alreadyExists) {
     showMessage('Ya existe un producto con ese nombre en la categoría.', 'error')
     return
   }
 
-  items.value.push({
-    id: crypto.randomUUID(),
-    name,
-    category: form.category,
-    quantity: form.quantity,
-    unit: form.unit.trim() || 'unidades',
-    minimum: form.minimum,
-  })
+  if (editingItemId.value) {
+    const item = items.value.find(current => current.id === editingItemId.value)
+    if (item) {
+      item.name = name
+      item.category = form.category
+      item.quantity = form.quantity
+      item.unit = form.unit.trim() || 'unidades'
+      item.minimum = form.minimum
+    }
+  } else {
+    items.value.push({
+      id: crypto.randomUUID(),
+      name,
+      category: form.category,
+      quantity: form.quantity,
+      unit: form.unit.trim() || 'unidades',
+      minimum: form.minimum,
+    })
+  }
+
+  editingItemId.value = null
   dialogOpen.value = false
-  showMessage('Producto añadido a la despensa.')
+  showMessage(wasEditing ? 'Producto actualizado.' : 'Producto añadido a la despensa.')
 }
 
 function changeQuantity(item: PantryItem, amount: number) {
   item.quantity = Math.max(0, item.quantity + amount)
+}
+
+function markPurchased(item: PantryItem) {
+  const previousQuantity = item.quantity
+  const purchasedQuantity = quantityToRestock(item)
+  item.quantity = previousQuantity + purchasedQuantity
+  showUndoMessage(
+    `Compra registrada: ${purchasedQuantity} ${item.unit} de ${item.name}.`,
+    () => {
+      item.quantity = previousQuantity
+    },
+  )
 }
 
 function openDeleteDialog(item: PantryItem) {
@@ -339,38 +399,71 @@ onMounted(() => {
                 </div>
                 <v-chip
                   class="stock-chip"
-                  :color="item.quantity <= item.minimum ? 'warning' : 'success'"
+                  :color="item.quantity < item.minimum ? 'warning' : 'success'"
                   size="small"
                   variant="tonal"
                 >
-                  {{ item.quantity <= item.minimum ? 'Por reponer' : 'En despensa' }}
+                  {{ item.quantity < item.minimum ? 'Por reponer' : 'En despensa' }}
                 </v-chip>
                 <div class="row-actions">
-                  <v-btn
-                    aria-label="Restar una unidad"
-                    density="comfortable"
-                    icon="mdi-minus"
-                    size="small"
-                    variant="text"
-                    @click="changeQuantity(item, -1)"
-                  />
-                  <v-btn
-                    aria-label="Sumar una unidad"
-                    density="comfortable"
-                    icon="mdi-plus"
-                    size="small"
-                    variant="text"
-                    @click="changeQuantity(item, 1)"
-                  />
-                  <v-btn
-                    :aria-label="`Eliminar ${item.name}`"
-                    color="error"
-                    density="comfortable"
-                    icon="mdi-trash-can-outline"
-                    size="small"
-                    variant="text"
-                    @click="openDeleteDialog(item)"
-                  />
+                  <div class="management-actions">
+                    <template v-if="activeFilter === 'Por reponer'">
+                      <v-btn
+                        :aria-label="`Marcar ${item.name} como comprado`"
+                        color="success"
+                        density="comfortable"
+                        icon="mdi-check"
+                        size="small"
+                        variant="text"
+                        @click="markPurchased(item)"
+                      />
+                      <v-btn
+                        :aria-label="`Editar ${item.name}`"
+                        density="comfortable"
+                        icon="mdi-pencil-outline"
+                        size="small"
+                        variant="text"
+                        @click="openEditDialog(item)"
+                      />
+                    </template>
+                    <template v-else>
+                      <v-btn
+                        :aria-label="`Editar ${item.name}`"
+                        density="comfortable"
+                        icon="mdi-pencil-outline"
+                        size="small"
+                        variant="text"
+                        @click="openEditDialog(item)"
+                      />
+                      <v-btn
+                        :aria-label="`Eliminar ${item.name}`"
+                        color="error"
+                        density="comfortable"
+                        icon="mdi-trash-can-outline"
+                        size="small"
+                        variant="text"
+                        @click="openDeleteDialog(item)"
+                      />
+                    </template>
+                  </div>
+                  <div v-if="activeFilter !== 'Por reponer'" class="quantity-actions">
+                    <v-btn
+                      aria-label="Restar una unidad"
+                      density="comfortable"
+                      icon="mdi-minus"
+                      size="small"
+                      variant="text"
+                      @click="changeQuantity(item, -1)"
+                    />
+                    <v-btn
+                      aria-label="Sumar una unidad"
+                      density="comfortable"
+                      icon="mdi-plus"
+                      size="small"
+                      variant="text"
+                      @click="changeQuantity(item, 1)"
+                    />
+                  </div>
                 </div>
               </article>
             </div>
@@ -416,8 +509,8 @@ onMounted(() => {
         <v-card class="form-dialog" rounded="xl">
           <v-card-title class="dialog-title">
             <div>
-              <p class="eyebrow">ACTUALIZA TU INVENTARIO</p>
-              <h2>Añadir producto</h2>
+              <p class="eyebrow">{{ editingItemId ? 'EDITA EL PRODUCTO' : 'ACTUALIZA TU INVENTARIO' }}</p>
+              <h2>{{ editingItemId ? 'Editar producto' : 'Añadir producto' }}</h2>
             </div>
             <v-btn aria-label="Cerrar" icon="mdi-close" variant="text" @click="dialogOpen = false" />
           </v-card-title>
@@ -484,7 +577,9 @@ onMounted(() => {
               />
               <div class="dialog-actions">
                 <v-btn variant="text" @click="dialogOpen = false">Cancelar</v-btn>
-                <v-btn color="primary" prepend-icon="mdi-check" type="submit">Guardar producto</v-btn>
+                <v-btn color="primary" prepend-icon="mdi-check" type="submit">
+                  {{ editingItemId ? 'Guardar cambios' : 'Guardar producto' }}
+                </v-btn>
               </div>
             </v-form>
           </v-card-text>
@@ -519,6 +614,9 @@ onMounted(() => {
       <v-snackbar v-model="snackbar.open" :color="snackbar.color" location="bottom end" timeout="3500">
         {{ snackbar.text }}
         <template #actions>
+          <v-btn v-if="snackbar.undo" aria-label="Deshacer" variant="text" @click="undoLastAction">
+            Deshacer
+          </v-btn>
           <v-btn aria-label="Cerrar aviso" icon="mdi-close" variant="text" @click="snackbar.open = false" />
         </template>
       </v-snackbar>
