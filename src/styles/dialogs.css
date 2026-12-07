@@ -1,0 +1,9 @@
+.form-dialog { padding: 12px; }
+.dialog-title { display: flex; align-items: center; justify-content: space-between; padding: 20px 20px 16px; }
+.dialog-title .eyebrow { margin-bottom: 5px; }
+.dialog-title h2 { margin-bottom: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+.field-label { margin-bottom: 8px; color: #555d54; font-size: 14px; font-weight: 500; }
+.category-toggle { display: flex; width: 100%; margin-bottom: 22px; }
+.category-toggle .v-btn { flex: 1; letter-spacing: 0; text-transform: none; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 3px 0 5px; }
