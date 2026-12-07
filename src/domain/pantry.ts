@@ -10,6 +10,10 @@ export interface PantryItem {
   minimum: number
 }
 
+export function needsRestocking(item: PantryItem) {
+  return item.quantity <= item.minimum
+}
+
 export function quantityToRestock(item: PantryItem) {
-  return Math.max(1, item.minimum - item.quantity)
+  return Math.max(1, item.minimum + 1 - item.quantity)
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { quantityToRestock, type PantryItem } from '../domain/pantry'
+import { needsRestocking, quantityToRestock, type PantryItem } from '../domain/pantry'
 import type { CategoryFilter } from '../composables/pantryTypes'
 
 defineProps<{ item: PantryItem; activeFilter: CategoryFilter }>()
@@ -30,11 +30,11 @@ const emit = defineEmits<{
     </div>
     <v-chip
       class="stock-chip"
-      :color="item.quantity < item.minimum ? 'warning' : 'success'"
+      :color="needsRestocking(item) ? 'warning' : 'success'"
       size="small"
       variant="tonal"
     >
-      {{ item.quantity < item.minimum ? 'Por reponer' : 'En despensa' }}
+      {{ needsRestocking(item) ? 'Por reponer' : 'En despensa' }}
     </v-chip>
     <div class="row-actions">
       <div class="management-actions">

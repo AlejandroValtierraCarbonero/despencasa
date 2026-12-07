@@ -1,5 +1,5 @@
 import { computed, reactive, ref } from 'vue'
-import { quantityToRestock, type PantryItem } from '../domain/pantry'
+import { needsRestocking, quantityToRestock, type PantryItem } from '../domain/pantry'
 import type { CategoryFilter } from './pantryTypes'
 import { usePantryForm } from './usePantryForm'
 import { usePantryStorage } from './usePantryStorage'
@@ -28,7 +28,7 @@ export function usePantry() {
   const foodCount = computed(() => items.value.filter(item => item.category === 'Alimentación').length)
   const cleaningCount = computed(() => items.value.filter(item => item.category === 'Limpieza').length)
   const lowStockCount = computed(
-    () => items.value.filter(item => item.quantity < item.minimum).length,
+    () => items.value.filter(needsRestocking).length,
   )
   const filteredItems = computed(() => {
     const query = search.value.trim().toLocaleLowerCase('es')
@@ -36,7 +36,7 @@ export function usePantry() {
     return items.value
       .filter(item => {
         if (activeFilter.value === 'Todo') return true
-        if (activeFilter.value === 'Por reponer') return item.quantity < item.minimum
+        if (activeFilter.value === 'Por reponer') return needsRestocking(item)
         return item.category === activeFilter.value
       })
       .filter(item => item.name.toLocaleLowerCase('es').includes(query))
