@@ -9,3 +9,7 @@ export interface PantryItem {
   unit: string
   minimum: number
 }
+
+export function quantityToRestock(item: PantryItem) {
+  return Math.max(1, item.minimum - item.quantity)
+}

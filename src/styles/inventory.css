@@ -1,0 +1,79 @@
+.inventory-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 15px; }
+.inventory-heading .eyebrow { margin-bottom: 4px; }
+.inventory-heading h2 { margin-bottom: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.8px; }
+.search-field { width: min(100%, 290px); flex: 0 1 290px; }
+.search-field .v-field { background: #fff; }
+.category-tabs { margin-bottom: 13px; }
+
+.category-tabs .v-tab {
+  min-width: 0;
+  padding-inline: 13px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.tab-count {
+  display: inline-grid;
+  min-width: 21px;
+  height: 21px;
+  margin-left: 7px;
+  padding-inline: 5px;
+  place-items: center;
+  border-radius: 7px;
+  color: #777e74;
+  background: #eeefe9;
+  font-size: 11px;
+}
+
+.inventory-card {
+  overflow: hidden;
+  border: 1px solid #eeeee8;
+  box-shadow: 0 5px 16px rgb(34 42 36 / 3%);
+}
+
+.product-row { display: flex; position: relative; min-height: 84px; align-items: center; gap: 16px; padding: 15px 20px; border-bottom: 1px solid var(--line); }
+.product-row:last-child { border-bottom: 0; }
+.product-symbol { display: grid; width: 44px; height: 44px; flex: 0 0 auto; place-items: center; border-radius: 16px; font-size: 20px; }
+.product-details { min-width: 0; flex: 1; }
+
+.product-name {
+  overflow: hidden;
+  margin-bottom: 3px;
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.product-category, .stock-label { margin-bottom: 0; color: var(--muted); font-size: 12px; }
+.stock-info { display: grid; min-width: 105px; gap: 3px; }
+.stock-value { color: #3a4039; font-size: 13px; font-weight: 700; }
+.stock-chip { font-size: 11px; font-weight: 600; }
+
+.row-actions {
+  display: flex;
+  min-height: 64px;
+  flex-direction: column;
+  align-items: flex-end;
+  align-self: stretch;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.management-actions, .quantity-actions { display: flex; align-items: center; gap: 1px; }
+
+.empty-state {
+  display: grid;
+  min-height: 300px;
+  padding: 48px 24px;
+  place-items: center;
+  align-content: center;
+  text-align: center;
+}
+
+.empty-icon { display: grid; width: 64px; height: 64px; flex: 0 0 auto; margin-bottom: 17px; place-items: center; border-radius: 16px; color: var(--green); background: var(--green-soft); font-size: 30px; }
+.empty-state h3 { margin-bottom: 7px; font-size: 17px; font-weight: 800; }
+.empty-state p { max-width: 380px; margin-bottom: 20px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.storage-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 17px 0 0; color: var(--muted); font-size: 11px; }
