@@ -21,7 +21,8 @@ There are currently no test or lint scripts or test runner configured in `packag
 
 ## Repository conventions
 
-- User-facing copy, product categories, and locale-sensitive sorting/search are in Spanish. Preserve the existing Spanish category values (`Alimentación` and `Limpieza`) because they are part of the stored data and UI filters.
+- User-facing copy, product categories, and locale-sensitive sorting/search are in Spanish. Preserve the exact category values `Alimentación` and `Limpieza`: they are persisted data and used by UI filters, so changing them would break compatibility with stored items and filtering.
+- For localized text, keep case-insensitive searches and comparisons Spanish-locale-aware with `toLocaleLowerCase('es')`, and sort names with `localeCompare(..., 'es')`, following the existing patterns in `usePantry.ts` and `usePantryForm.ts`. Apply these locale-specific operations to localized text, not indiscriminately to non-text values or unrelated logic.
 - Follow Vue 3 single-file component conventions already used here: `<script setup lang="ts">`, typed `defineProps`/`defineEmits`, and Vuetify for interface controls.
 - Keep domain decisions in `src/domain/`, reusable stateful behavior in `src/composables/`, and browser persistence in `src/services/`; components should remain focused on rendering and forwarding events.
 - Persisted pantry data is browser-local and versioned by the keys in `pantryStorage.ts`. Preserve validation when changing the item shape or storage format.
