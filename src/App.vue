@@ -2,6 +2,7 @@
 import InventorySection from './components/InventorySection.vue'
 import PantryDialogs from './components/PantryDialogs.vue'
 import PantryOverview from './components/PantryOverview.vue'
+import type { CategoryFilter } from './composables/pantryTypes'
 import { usePantry } from './composables/usePantry'
 
 const {
@@ -33,6 +34,10 @@ const {
   snackbar,
   undoLastAction,
 } = usePantry()
+
+function toggleSummaryFilter(filter: Exclude<CategoryFilter, 'Todo'>) {
+  activeFilter.value = activeFilter.value === filter ? 'Todo' : filter
+}
 </script>
 
 <template>
@@ -40,11 +45,14 @@ const {
     <v-main>
       <main class="pantry-page">
         <PantryOverview
+          :active-filter="activeFilter"
           :cleaning-count="cleaningCount"
           :food-count="foodCount"
           :format-count="formatCount"
           :low-stock-count="lowStockCount"
+          :total-count="items.length"
           @add="openDialog"
+          @toggle-filter="toggleSummaryFilter"
           @update:filter="activeFilter = $event"
         />
         <InventorySection
