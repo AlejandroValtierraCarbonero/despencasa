@@ -43,6 +43,7 @@ const emit = defineEmits<{
       <div>
         <p class="summary-label">Alimentación</p>
         <p class="summary-value">{{ formatCount(foodCount) }}</p>
+        <p class="summary-unit">productos</p>
       </div>
     </v-card>
     <v-card class="summary-card" rounded="xl" variant="flat">
@@ -50,6 +51,7 @@ const emit = defineEmits<{
       <div>
         <p class="summary-label">Limpieza</p>
         <p class="summary-value">{{ formatCount(cleaningCount) }}</p>
+        <p class="summary-unit">productos</p>
       </div>
     </v-card>
     <v-card class="summary-card" rounded="xl" variant="flat">
@@ -57,6 +59,7 @@ const emit = defineEmits<{
       <div>
         <p class="summary-label">Por reponer</p>
         <p class="summary-value">{{ formatCount(lowStockCount) }}</p>
+        <p class="summary-unit">productos</p>
       </div>
     </v-card>
   </section>

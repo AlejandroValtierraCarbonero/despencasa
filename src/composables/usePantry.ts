@@ -44,7 +44,7 @@ export function usePantry() {
   })
 
   function formatCount(count: number) {
-    return `${count} ${count === 1 ? 'producto' : 'productos'}`
+    return `${count}`
   }
 
   function showMessage(text: string, color = 'success') {
