@@ -1,6 +1,7 @@
 .inventory-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 15px; }
 .inventory-heading .eyebrow { margin-bottom: 4px; }
 .inventory-heading h2 { margin-bottom: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.8px; }
+.inventory-add-button { display: none; }
 .search-field { width: min(100%, 290px); flex: 0 1 290px; }
 .search-field .v-field { background: #fff; }
 .category-tabs { margin-bottom: 13px; }

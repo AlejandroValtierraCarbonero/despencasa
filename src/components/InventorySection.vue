@@ -44,6 +44,14 @@ const filterModel = computed({
         </p>
         <h2>{{ activeFilter === 'Por reponer' ? 'Productos por reponer' : 'Productos' }}</h2>
       </div>
+      <v-btn
+        class="inventory-add-button"
+        color="primary"
+        prepend-icon="mdi-plus"
+        @click="emit('add')"
+      >
+        Añadir producto
+      </v-btn>
       <v-text-field
         v-model="searchModel"
         :aria-label="activeFilter === 'Por reponer' ? 'Buscar producto por reponer' : 'Buscar producto'"
