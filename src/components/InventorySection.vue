@@ -40,9 +40,23 @@ const filterModel = computed({
     <div class="inventory-heading">
       <div>
         <p class="eyebrow">
-          {{ activeFilter === 'Por reponer' ? 'LISTA PARA LA COMPRA' : 'INVENTARIO DE CASA' }}
+          {{
+            activeFilter === 'Todo'
+              ? 'INVENTARIO DE CASA'
+              : activeFilter === 'Por reponer'
+                ? 'LISTA PARA LA COMPRA'
+                : 'FILTRO ACTIVO'
+          }}
         </p>
-        <h2>{{ activeFilter === 'Por reponer' ? 'Productos por reponer' : 'Productos' }}</h2>
+        <h2>
+          {{
+            activeFilter === 'Todo'
+              ? 'Productos'
+              : activeFilter === 'Por reponer'
+                ? 'Productos por reponer'
+                : `Productos de ${activeFilter}`
+          }}
+        </h2>
       </div>
       <v-btn
         class="inventory-add-button"

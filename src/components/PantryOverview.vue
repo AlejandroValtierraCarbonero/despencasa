@@ -1,14 +1,21 @@
 <script setup lang="ts">
+import type { CategoryFilter } from '../composables/pantryTypes'
+
+type SummaryFilter = Exclude<CategoryFilter, 'Todo'>
+
 defineProps<{
+  activeFilter: CategoryFilter
   foodCount: number
   cleaningCount: number
   lowStockCount: number
+  totalCount: number
   formatCount: (count: number) => string
 }>()
 
 const emit = defineEmits<{
   add: []
-  'update:filter': [filter: 'Por reponer']
+  'toggle-filter': [filter: SummaryFilter]
+  'update:filter': [filter: 'Todo']
 }>()
 </script>
 
@@ -27,40 +34,82 @@ const emit = defineEmits<{
     <v-btn class="add-button" color="primary" prepend-icon="mdi-plus" @click="emit('add')">
       Añadir producto
     </v-btn>
+    <v-btn
+      :aria-label="`Mostrar todos los productos: ${formatCount(totalCount)} en total`"
+      :aria-pressed="activeFilter === 'Todo'"
+      class="mobile-all-button"
+      color="primary"
+      rounded="lg"
+      :variant="activeFilter === 'Todo' ? 'flat' : 'outlined'"
+      @click="emit('update:filter', 'Todo')"
+    >
+      <span class="mobile-all-content">
+        <span class="mobile-all-label">Todo</span>
+        <span class="summary-value mobile-all-count">{{ formatCount(totalCount) }}</span>
+      </span>
+    </v-btn>
   </header>
 
   <section class="summary-grid" aria-label="Resumen de la despensa">
-    <v-card
-      class="summary-card low-stock-card"
-      role="button"
-      rounded="xl"
-      tabindex="0"
-      variant="flat"
-      @click="emit('update:filter', 'Por reponer')"
-      @keydown.enter.prevent="emit('update:filter', 'Por reponer')"
+    <button
+      :aria-label="`${activeFilter === 'Alimentación' ? 'Filtro activo. Pulsa de nuevo para ver todo.' : 'Filtrar por Alimentación.'} ${formatCount(foodCount)} productos.`"
+      :aria-pressed="activeFilter === 'Alimentación'"
+      class="summary-card"
+      :class="{
+        'is-active': activeFilter === 'Alimentación',
+        'is-muted': activeFilter !== 'Todo' && activeFilter !== 'Alimentación',
+      }"
+      type="button"
+      @click="emit('toggle-filter', 'Alimentación')"
     >
-      <div class="summary-icon food-icon"><v-icon icon="mdi-food-apple" /></div>
-      <div>
-        <p class="summary-label">Alimentación</p>
-        <p class="summary-value">{{ formatCount(foodCount) }}</p>
-        <p class="summary-unit">productos</p>
-      </div>
-    </v-card>
-    <v-card class="summary-card" rounded="xl" variant="flat">
-      <div class="summary-icon cleaning-icon"><v-icon icon="mdi-spray-bottle" /></div>
-      <div>
-        <p class="summary-label">Limpieza</p>
-        <p class="summary-value">{{ formatCount(cleaningCount) }}</p>
-        <p class="summary-unit">productos</p>
-      </div>
-    </v-card>
-    <v-card class="summary-card" rounded="xl" variant="flat">
-      <div class="summary-icon low-icon"><v-icon icon="mdi-clipboard-list-outline" /></div>
-      <div>
-        <p class="summary-label">Por reponer</p>
-        <p class="summary-value">{{ formatCount(lowStockCount) }}</p>
-        <p class="summary-unit">productos</p>
-      </div>
-    </v-card>
+      <span class="summary-icon food-icon"><v-icon icon="mdi-food-apple" /></span>
+      <span class="summary-copy">
+        <span class="summary-label">Alimentación</span>
+        <span class="summary-value">{{ formatCount(foodCount) }}</span>
+        <span class="summary-unit">
+          {{ activeFilter === 'Alimentación' ? 'Ver todo' : 'Toca para filtrar' }}
+        </span>
+      </span>
+    </button>
+    <button
+      :aria-label="`${activeFilter === 'Limpieza' ? 'Filtro activo. Pulsa de nuevo para ver todo.' : 'Filtrar por Limpieza.'} ${formatCount(cleaningCount)} productos.`"
+      :aria-pressed="activeFilter === 'Limpieza'"
+      class="summary-card"
+      :class="{
+        'is-active': activeFilter === 'Limpieza',
+        'is-muted': activeFilter !== 'Todo' && activeFilter !== 'Limpieza',
+      }"
+      type="button"
+      @click="emit('toggle-filter', 'Limpieza')"
+    >
+      <span class="summary-icon cleaning-icon"><v-icon icon="mdi-spray-bottle" /></span>
+      <span class="summary-copy">
+        <span class="summary-label">Limpieza</span>
+        <span class="summary-value">{{ formatCount(cleaningCount) }}</span>
+        <span class="summary-unit">
+          {{ activeFilter === 'Limpieza' ? 'Ver todo' : 'Toca para filtrar' }}
+        </span>
+      </span>
+    </button>
+    <button
+      :aria-label="`${activeFilter === 'Por reponer' ? 'Filtro activo. Pulsa de nuevo para ver todo.' : 'Ver productos por reponer.'} ${formatCount(lowStockCount)} productos.`"
+      :aria-pressed="activeFilter === 'Por reponer'"
+      class="summary-card"
+      :class="{
+        'is-active': activeFilter === 'Por reponer',
+        'is-muted': activeFilter !== 'Todo' && activeFilter !== 'Por reponer',
+      }"
+      type="button"
+      @click="emit('toggle-filter', 'Por reponer')"
+    >
+      <span class="summary-icon low-icon"><v-icon icon="mdi-clipboard-list-outline" /></span>
+      <span class="summary-copy">
+        <span class="summary-label">Por reponer</span>
+        <span class="summary-value">{{ formatCount(lowStockCount) }}</span>
+        <span class="summary-unit">
+          {{ activeFilter === 'Por reponer' ? 'Ver todo' : 'Toca para filtrar' }}
+        </span>
+      </span>
+    </button>
   </section>
 </template>

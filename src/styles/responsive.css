@@ -8,6 +8,33 @@
   h1 { margin-bottom: 2px; font-size: 28px; letter-spacing: -1px; }
   .page-subtitle { max-width: 220px; font-size: 13px; line-height: 1.35; }
   .page-header > .add-button { display: none; }
+  .page-header > .mobile-all-button {
+    display: inline-flex;
+    min-width: 76px;
+    min-height: 54px;
+    flex: 0 0 auto;
+    padding-inline: 10px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .mobile-all-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .mobile-all-label {
+    font-size: 11px;
+    line-height: 1.1;
+  }
+  .mobile-all-count {
+    margin: 2px 0 0;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+  }
 
   .summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 28px; }
   .summary-card {
@@ -18,6 +45,7 @@
     padding: 12px 6px 10px;
     text-align: center;
   }
+  .summary-card.is-active { background: #fff; }
   .summary-icon { width: 44px; height: 44px; border-radius: 15px; }
   .summary-label { margin-bottom: 2px; font-size: 12px; }
   .summary-value { font-size: 25px; line-height: 1; }
