@@ -4,10 +4,15 @@
 
 - `npm install` installs dependencies.
 - `npm run dev` starts the Vite development server.
-- `npm run build` runs `vue-tsc -b` and then creates the production site with Vite.
+- `npm run build` runs `vue-tsc -b` and `vite build`; it is the automated verification currently available.
 - `npm run preview` serves the production build locally.
 
-There are currently no test or lint scripts or test runner configured in `package.json`, so there is no single-test command.
+There are currently no test or lint scripts or test runner configured in `package.json`. Check its scripts before suggesting test or lint commands; do not imply that automated behavior tests exist.
+
+## Verifying inventory changes
+
+- For persistence changes, check that `src/services/pantryStorage.ts` still validates loaded data and that storage errors are communicated through the existing messages in `src/composables/usePantryStorage.ts`.
+- For quantity or replenishment changes, inspect the affected inventory flows in `src/composables/usePantry.ts` and `src/components/InventorySection.vue` / `src/components/ProductRow.vue`, along with the pure rules in `src/domain/pantry.ts`. A successful build does not verify runtime behavior; manually exercise the affected flows when no automated tests cover them.
 
 ## Architecture
 
