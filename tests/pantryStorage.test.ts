@@ -42,6 +42,7 @@ const item: PantryItem = {
   quantity: 1,
   unit: 'botellas',
   minimum: 2,
+  purchaseQuantity: 6,
 }
 
 describe('persistencia de despensa', () => {
@@ -70,6 +71,19 @@ describe('persistencia de despensa', () => {
   it('rechaza categorías ya existentes no reconocidas', () => {
     const storage = new MemoryStorage()
     storage.setItem('despencasa.items.v1', JSON.stringify([{ ...item, category: 'Otros' }]))
+    expect(() => loadPantryItems(storage)).toThrow('El inventario guardado no tiene un formato válido.')
+  })
+
+  it('acepta datos antiguos sin cantidad de compra configurada', () => {
+    const storage = new MemoryStorage()
+    const { purchaseQuantity, ...legacyItem } = item
+    storage.setItem('despencasa.items.v1', JSON.stringify([legacyItem]))
+    expect(loadPantryItems(storage)).toEqual([legacyItem])
+  })
+
+  it('rechaza cantidades de compra menores que uno', () => {
+    const storage = new MemoryStorage()
+    storage.setItem('despencasa.items.v1', JSON.stringify([{ ...item, purchaseQuantity: 0 }]))
     expect(() => loadPantryItems(storage)).toThrow('El inventario guardado no tiene un formato válido.')
   })
 

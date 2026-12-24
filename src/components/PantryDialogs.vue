@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { PantryItem } from '../domain/pantry'
 import type { ItemForm } from '../composables/pantryTypes'
 
@@ -23,6 +23,7 @@ const emit = defineEmits<{
 }>()
 
 const formRef = ref<{ validate: () => Promise<{ valid: boolean }> } | null>(null)
+const purchaseQuantityOpen = ref(false)
 const dialogModel = computed({
   get: () => props.dialogOpen,
   set: (open: boolean) => emit('update:dialogOpen', open),
@@ -36,6 +37,30 @@ async function submitForm() {
   const result = await formRef.value?.validate()
   if (result?.valid) emit('save')
 }
+
+function togglePurchaseQuantity(open: boolean) {
+  purchaseQuantityOpen.value = open
+  if (open && formPurchaseQuantity.value === null) {
+    props.form.purchaseQuantity = 1
+  }
+  if (!open) props.form.purchaseQuantity = null
+}
+
+function changePurchaseQuantity(amount: number) {
+  props.form.purchaseQuantity = Math.max(
+    1,
+    (props.form.purchaseQuantity ?? 1) + amount,
+  )
+}
+
+const formPurchaseQuantity = computed(() => props.form.purchaseQuantity)
+
+watch(
+  () => [props.dialogOpen, props.form.purchaseQuantity] as const,
+  ([open, purchaseQuantity]) => {
+    if (open) purchaseQuantityOpen.value = purchaseQuantity !== null
+  },
+)
 </script>
 
 <template>
@@ -100,6 +125,40 @@ async function submitForm() {
               prepend-inner-icon="mdi-bell-outline"
               type="number"
               variant="outlined"
+              append-inner-icon="mdi-cog-outline"
+              @click:append-inner="togglePurchaseQuantity(!purchaseQuantityOpen)"
+            />
+          </div>
+          <div v-if="purchaseQuantityOpen" class="purchase-quantity-config">
+            <div>
+              <p class="purchase-quantity-label">Cantidad a reponer</p>
+              <p class="purchase-quantity-hint">Se suma al marcar una compra</p>
+            </div>
+            <div class="purchase-quantity-stepper">
+              <v-btn
+                aria-label="Restar cantidad a reponer"
+                density="comfortable"
+                icon="mdi-minus"
+                size="small"
+                variant="outlined"
+                @click="changePurchaseQuantity(-1)"
+              />
+              <span>{{ formPurchaseQuantity }}</span>
+              <v-btn
+                aria-label="Sumar cantidad a reponer"
+                density="comfortable"
+                icon="mdi-plus"
+                size="small"
+                variant="outlined"
+                @click="changePurchaseQuantity(1)"
+              />
+            </div>
+            <v-btn
+              aria-label="Desactivar cantidad a reponer"
+              icon="mdi-close"
+              size="small"
+              variant="text"
+              @click="togglePurchaseQuantity(false)"
             />
           </div>
           <v-text-field

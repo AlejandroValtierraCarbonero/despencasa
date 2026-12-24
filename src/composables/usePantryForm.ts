@@ -8,6 +8,7 @@ const initialForm = (): ItemForm => ({
   quantity: 1,
   unit: 'unidades',
   minimum: 1,
+  purchaseQuantity: null,
 })
 
 export function usePantryForm(
@@ -48,6 +49,7 @@ export function usePantryForm(
       quantity: item.quantity,
       unit: item.unit,
       minimum: item.minimum,
+      purchaseQuantity: item.purchaseQuantity ?? null,
     })
     dialogOpen.value = true
   }
@@ -59,6 +61,7 @@ export function usePantryForm(
       form.category = suggestion.category
       form.unit = suggestion.unit
       form.minimum = suggestion.minimum
+      form.purchaseQuantity = suggestion.purchaseQuantity ?? null
       return
     }
 
@@ -73,6 +76,7 @@ export function usePantryForm(
       form.category = exactMatch.category
       form.unit = exactMatch.unit
       form.minimum = exactMatch.minimum
+      form.purchaseQuantity = exactMatch.purchaseQuantity ?? null
     }
   }
 
@@ -101,6 +105,7 @@ export function usePantryForm(
           quantity: form.quantity,
           unit: form.unit.trim() || 'unidades',
           minimum: form.minimum,
+          purchaseQuantity: form.purchaseQuantity,
         })
       }
     } else {
@@ -111,6 +116,7 @@ export function usePantryForm(
         quantity: form.quantity,
         unit: form.unit.trim() || 'unidades',
         minimum: form.minimum,
+        purchaseQuantity: form.purchaseQuantity,
       })
     }
 

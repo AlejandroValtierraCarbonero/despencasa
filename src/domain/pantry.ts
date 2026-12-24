@@ -8,6 +8,7 @@ export interface PantryItem {
   quantity: number
   unit: string
   minimum: number
+  purchaseQuantity?: number | null
 }
 
 export function needsRestocking(item: PantryItem) {
@@ -15,5 +16,8 @@ export function needsRestocking(item: PantryItem) {
 }
 
 export function quantityToRestock(item: PantryItem) {
+  if (item.purchaseQuantity !== undefined && item.purchaseQuantity !== null) {
+    return item.purchaseQuantity
+  }
   return Math.max(1, item.minimum + 1 - item.quantity)
 }

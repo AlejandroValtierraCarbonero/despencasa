@@ -6,4 +6,8 @@
 .category-toggle { display: flex; width: 100%; margin-bottom: 22px; }
 .category-toggle .v-btn { flex: 1; letter-spacing: 0; text-transform: none; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.purchase-quantity-config { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; margin: -12px 0 16px; padding: 10px 12px; border: 1px solid #dfe4dc; border-radius: 12px; background: #f8faf7; }
+.purchase-quantity-label { margin: 0; font-size: 14px; font-weight: 700; }
+.purchase-quantity-hint { margin: 2px 0 0; color: #747b72; font-size: 12px; }
+.purchase-quantity-stepper { display: grid; grid-template-columns: 36px 44px 36px; align-items: center; text-align: center; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 3px 0 5px; }
