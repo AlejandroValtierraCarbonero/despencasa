@@ -24,7 +24,7 @@ Las vistas se componen desde `src/App.vue`; los componentes de interfaz están e
 
 ## Casos de uso
 
-Consulta el [diagrama de flujo de casos de uso](docs/casos-de-uso.md) para ver cómo se consulta y gestiona el inventario.
+Consulta el [catálogo, diagrama general y fichas de los ocho casos de uso](docs/casos-de-uso.md) para ver cómo se consulta y gestiona el inventario. El [modelo maestro de clases y matriz de trazabilidad](docs/modelo-de-clases.md) documenta la arquitectura UML vigente y vincula cada caso con módulos, operaciones y controles de interfaz.
 
 ## Agentes de documentación
 
