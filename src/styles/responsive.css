@@ -100,4 +100,6 @@
 
 @media (max-width: 430px) {
   .form-row { grid-template-columns: 1fr; gap: 0; }
+  .purchase-quantity-config { grid-template-columns: 1fr auto; }
+  .purchase-quantity-stepper { grid-column: 1 / 3; justify-self: start; }
 }

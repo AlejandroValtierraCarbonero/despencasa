@@ -23,6 +23,7 @@ describe('formulario de despensa', () => {
       quantity: 1,
       unit: 'unidades',
       minimum: 1,
+      purchaseQuantity: null,
     })
   })
 
@@ -36,6 +37,7 @@ describe('formulario de despensa', () => {
       quantity: 3,
       unit: 'paquetes',
       minimum: 1,
+      purchaseQuantity: 4,
     })
     pantryForm.saveItem()
 
@@ -46,6 +48,7 @@ describe('formulario de despensa', () => {
       quantity: 3,
       unit: 'paquetes',
       minimum: 1,
+      purchaseQuantity: 4,
     }])
     expect(showMessage).toHaveBeenCalledWith('Producto añadido a la despensa.')
   })
@@ -59,6 +62,7 @@ describe('formulario de despensa', () => {
       quantity: 2,
       unit: 'paquetes',
       minimum: 1,
+      purchaseQuantity: null,
     }]
     pantryForm.openDialog()
     Object.assign(pantryForm.form, {
@@ -86,13 +90,14 @@ describe('formulario de despensa', () => {
       quantity: 2,
       unit: 'botellas',
       minimum: 1,
+      purchaseQuantity: 6,
     }
     items.value = [item]
     pantryForm.openEditDialog(item)
-    Object.assign(pantryForm.form, { quantity: 5, unit: 'cartones' })
+    Object.assign(pantryForm.form, { quantity: 5, unit: 'cartones', purchaseQuantity: 8 })
     pantryForm.saveItem()
 
-    expect(items.value[0]).toMatchObject({ quantity: 5, unit: 'cartones' })
+    expect(items.value[0]).toMatchObject({ quantity: 5, unit: 'cartones', purchaseQuantity: 8 })
     expect(showMessage).toHaveBeenCalledWith('Producto actualizado.')
   })
 

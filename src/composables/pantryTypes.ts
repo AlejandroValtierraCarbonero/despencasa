@@ -8,4 +8,5 @@ export interface ItemForm {
   quantity: number | null
   unit: string
   minimum: number | null
+  purchaseQuantity: number | null
 }

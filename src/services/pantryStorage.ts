@@ -45,6 +45,11 @@ function isPantryItem(value: unknown): value is PantryItem {
     typeof item.unit === 'string' &&
     typeof item.minimum === 'number' &&
     Number.isInteger(item.minimum) &&
-    item.minimum >= 0
+    item.minimum >= 0 &&
+    (item.purchaseQuantity === undefined ||
+      item.purchaseQuantity === null ||
+      (typeof item.purchaseQuantity === 'number' &&
+        Number.isInteger(item.purchaseQuantity) &&
+        item.purchaseQuantity >= 1))
   )
 }

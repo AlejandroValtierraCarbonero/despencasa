@@ -12,7 +12,7 @@ flowchart TD
     SEARCH --> RESULTS[Mostrar coincidencias ordenadas o estado vacío]
     RESULTS --> HOME
 
-    ACTION -->|Añadir o editar| FORM[Completar nombre, categoría, cantidad, unidad y mínimo]
+    ACTION -->|Añadir o editar| FORM[Completar nombre, categoría, cantidad, unidad, mínimo y cantidad de compra opcional]
     FORM --> VALID{¿Campos válidos y sin duplicados?}
     VALID -->|No| ERROR[Mostrar errores y corregir el formulario]
     ERROR --> FORM
@@ -25,7 +25,7 @@ flowchart TD
 
     ACTION -->|Reponer| LOW[Consultar productos con cantidad menor o igual al mínimo]
     LOW --> SELECT[Seleccionar producto y marcar compra]
-    SELECT --> PURCHASE[Añadir la cantidad necesaria para superar el mínimo]
+    SELECT --> PURCHASE[Añadir la cantidad configurada o calcular la necesaria para superar el mínimo]
     PURCHASE --> UNDO{¿Deshacer la compra?}
     UNDO -->|Sí| RESTORE[Restaurar la cantidad anterior]
     RESTORE --> HOME

@@ -94,6 +94,15 @@ describe('usePantry', () => {
     wrapper.unmount()
   })
 
+  it('marca una compra usando la cantidad personalizada', async () => {
+    const { pantry, wrapper } = mountPantry([{ ...rice, purchaseQuantity: 6 }])
+    await nextTick()
+    pantry.markPurchased(pantry.items.value[0])
+    expect(pantry.items.value[0].quantity).toBe(8)
+    expect(pantry.snackbar.text).toContain('6 paquetes')
+    wrapper.unmount()
+  })
+
   it('elimina un producto y lo conserva en el historial', async () => {
     const { pantry, wrapper } = mountPantry([rice])
     await nextTick()

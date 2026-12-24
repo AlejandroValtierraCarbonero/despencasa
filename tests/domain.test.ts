@@ -37,4 +37,12 @@ describe('reglas de reposición', () => {
   it('no permite una cantidad negativa como resultado de compra', () => {
     expect(quantityToRestock(item({ quantity: 0, minimum: 0 }))).toBe(1)
   })
+
+  it('usa la cantidad configurada de compra cuando existe', () => {
+    expect(quantityToRestock(item({ quantity: 2, minimum: 4, purchaseQuantity: 6 }))).toBe(6)
+  })
+
+  it('mantiene el cálculo automático si la cantidad configurada no existe', () => {
+    expect(quantityToRestock(item({ quantity: 2, minimum: 4, purchaseQuantity: null }))).toBe(3)
+  })
 })
