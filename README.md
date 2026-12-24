@@ -12,11 +12,12 @@ npm run dev
 ## Verificación y compilación
 
 ```sh
+npm test -- --run
 npm run build
 npm run preview
 ```
 
-La compilación ejecuta `vue-tsc -b` para comprobar los tipos y luego genera el sitio estático con Vite.
+La suite ejecuta las pruebas de regresión con Vitest. También puedes usar `npm run test:watch` durante el desarrollo. La compilación ejecuta `vue-tsc -b` para comprobar los tipos y luego genera el sitio estático con Vite.
 
 ## Organización del código
 
