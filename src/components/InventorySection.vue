@@ -21,6 +21,7 @@ const emit = defineEmits<{
   delete: [item: PantryItem]
   edit: [item: PantryItem]
   markPurchased: [item: PantryItem]
+  resetGuide: []
   'update:search': [search: string]
   'update:filter': [filter: CategoryFilter]
 }>()
@@ -60,6 +61,7 @@ const filterModel = computed({
       </div>
       <v-btn
         class="inventory-add-button"
+        data-tour="add"
         color="primary"
         prepend-icon="mdi-plus"
         @click="emit('add')"
@@ -70,6 +72,7 @@ const filterModel = computed({
         v-model="searchModel"
         :aria-label="activeFilter === 'Por reponer' ? 'Buscar producto por reponer' : 'Buscar producto'"
         class="search-field"
+        data-tour="search"
         density="comfortable"
         hide-details
         :placeholder="activeFilter === 'Por reponer' ? 'Buscar en la lista...' : 'Buscar producto...'"
@@ -79,14 +82,14 @@ const filterModel = computed({
       />
     </div>
 
-    <v-tabs v-model="filterModel" class="category-tabs" color="primary" hide-slider>
+    <v-tabs v-model="filterModel" class="category-tabs" data-tour="replenish" color="primary" hide-slider>
       <v-tab value="Todo">Todo <span class="tab-count">{{ totalCount }}</span></v-tab>
       <v-tab value="Alimentación">Alimentación <span class="tab-count">{{ foodCount }}</span></v-tab>
       <v-tab value="Limpieza">Limpieza <span class="tab-count">{{ cleaningCount }}</span></v-tab>
       <v-tab value="Por reponer">Por reponer <span class="tab-count">{{ lowStockCount }}</span></v-tab>
     </v-tabs>
 
-    <v-card class="inventory-card" rounded="xl" variant="flat">
+    <v-card class="inventory-card" data-tour="inventory" rounded="xl" variant="flat">
       <div v-if="items.length" class="product-list">
         <ProductRow
           v-for="item in items"
@@ -106,6 +109,14 @@ const filterModel = computed({
         @add="emit('add')"
       />
     </v-card>
+    <v-btn
+      class="guide-reset-button"
+      prepend-icon="mdi-information-outline"
+      variant="text"
+      @click="emit('resetGuide')"
+    >
+      Reiniciar guía
+    </v-btn>
     <p class="storage-note">
       <v-icon icon="mdi-lock-outline" size="16" />
       Tus datos se guardan en este dispositivo.

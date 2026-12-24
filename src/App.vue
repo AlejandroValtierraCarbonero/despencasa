@@ -2,8 +2,10 @@
 import InventorySection from './components/InventorySection.vue'
 import PantryDialogs from './components/PantryDialogs.vue'
 import PantryOverview from './components/PantryOverview.vue'
+import PantryGuide from './components/PantryGuide.vue'
 import type { CategoryFilter } from './composables/pantryTypes'
 import { usePantry } from './composables/usePantry'
+import { usePantryGuide } from './composables/usePantryGuide'
 
 const {
   activeFilter,
@@ -34,6 +36,8 @@ const {
   snackbar,
   undoLastAction,
 } = usePantry()
+
+const pantryGuide = usePantryGuide()
 
 function toggleSummaryFilter(filter: Exclude<CategoryFilter, 'Todo'>) {
   activeFilter.value = activeFilter.value === filter ? 'Todo' : filter
@@ -68,6 +72,7 @@ function toggleSummaryFilter(filter: Exclude<CategoryFilter, 'Todo'>) {
           @delete="openDeleteDialog"
           @edit="openEditDialog"
           @mark-purchased="markPurchased"
+          @reset-guide="pantryGuide.resetGuide"
           @update:filter="activeFilter = $event"
         />
       </main>
@@ -86,6 +91,8 @@ function toggleSummaryFilter(filter: Exclude<CategoryFilter, 'Todo'>) {
         @name-input="handleNameInput"
         @save="saveItem"
       />
+
+      <PantryGuide :guide="pantryGuide" />
 
       <v-snackbar
         v-model="snackbar.open"

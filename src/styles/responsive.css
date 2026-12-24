@@ -1,6 +1,5 @@
 @media (max-width: 700px) {
   .pantry-page { width: min(100% - 32px, 560px); padding: 24px 0 40px; }
-
   .page-header { align-items: center; gap: 12px; margin-bottom: 22px; }
   .brand { align-items: center; gap: 14px; }
   .brand-mark { width: 56px; height: 56px; border-radius: 18px; }
