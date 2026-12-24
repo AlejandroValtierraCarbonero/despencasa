@@ -20,7 +20,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <header class="page-header">
+  <header class="page-header" data-tour="purpose">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">
         <v-icon icon="mdi-home-heart" size="26" />
@@ -31,7 +31,7 @@ const emit = defineEmits<{
         <p class="page-subtitle">Todo lo que tienes en casa, en un solo lugar.</p>
       </div>
     </div>
-    <v-btn class="add-button" color="primary" prepend-icon="mdi-plus" @click="emit('add')">
+    <v-btn class="add-button" data-tour="add" color="primary" prepend-icon="mdi-plus" @click="emit('add')">
       Añadir producto
     </v-btn>
     <v-btn
@@ -50,7 +50,7 @@ const emit = defineEmits<{
     </v-btn>
   </header>
 
-  <section class="summary-grid" aria-label="Resumen de la despensa">
+  <section class="summary-grid" data-tour="summary" aria-label="Resumen de la despensa">
     <button
       :aria-label="`${activeFilter === 'Alimentación' ? 'Filtro activo. Pulsa de nuevo para ver todo.' : 'Filtrar por Alimentación.'} ${formatCount(foodCount)} productos.`"
       :aria-pressed="activeFilter === 'Alimentación'"
