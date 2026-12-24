@@ -26,6 +26,10 @@ Las vistas se componen desde `src/App.vue`; los componentes de interfaz están e
 
 Consulta el [diagrama de flujo de casos de uso](docs/casos-de-uso.md) para ver cómo se consulta y gestiona el inventario.
 
+## Agentes de documentación
+
+El repositorio incluye agentes personalizados de Copilot en `.github/agents/` para buscar, validar, verificar y mantener la documentación. La revisión completa se coordina desde `documentacion-coordinador`; los agentes de búsqueda, pertenencia y validación funcionan solo en lectura, mientras que el agente de mantenimiento solo puede modificar documentación.
+
 ## Producción
 
 Cada cambio en `main` se publica automáticamente mediante GitHub Pages:
